@@ -37,7 +37,7 @@ Nació para un Acura 3.2 TL 2003 que se sobrecalentaba en los semáforos despué
 ```bash
 git clone https://github.com/VictorJavierCoyacCoyac/K-Line-Core.git
 cd K-Line-Core
-./instalar.sh
+bash instalar.sh
 ```
 
 El script compila la interfaz, instala el comando `k-line-core` (también `klc`) y crea el acceso directo en el menú de aplicaciones.
