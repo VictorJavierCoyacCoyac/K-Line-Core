@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+
+/* Tablero de noche: lecturas en blanco hielo, el color solo aparece cuando un testigo se enciende. */
+@theme {
+  --color-noche: #0c1922;
+  --color-tablero: #12232f;
+  --color-tablero-2: #182d3c;
+  --color-linea: #233b4b;
+  --color-hielo: #dceaf3;
+  --color-tenue: #87a0b0;
+  --color-apagado: #2b4455;
+  --color-dato: #7fd3ff;
+  --color-lila: #b3a6ff;
+  --color-ok: #3bd68a;
+  --color-aviso: #ffb020;
+  --color-critico: #ff4d3d;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+html,
+body,
+#raiz {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-noche);
+  color: var(--color-hielo);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-dato);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Un testigo encendido brilla como un foco detrás del tablero */
+.testigo-on {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+@keyframes parpadeo {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.25; }
+}
+.parpadea {
+  animation: parpadeo 0.9s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Ajustes de uPlot al tema */
+.uplot, .u-legend { font-family: var(--font-sans) !important; color: var(--color-tenue); }
+.u-legend { font-size: 13px; }
+.u-legend .u-marker { border-radius: 2px; }
+
+@layer base {
+  input, select, textarea, button { font: inherit; color: inherit; }
+}
+::selection { background: #2b5a75; }
