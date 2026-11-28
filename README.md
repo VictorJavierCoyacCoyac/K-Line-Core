@@ -1,3 +1,5 @@
+<img src="ui/public/icono.svg" alt="Logo de K-Line Core" width="88">
+
 # K-Line Core
 
 Diagnóstico OBD-II en tiempo real para Linux. Lee la computadora del motor con un adaptador USB, avisa cuando algo se sale de lo normal, graba cada trayecto y lo analiza para decirte qué está pasando en palabras claras.
