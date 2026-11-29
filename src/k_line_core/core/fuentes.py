@@ -225,13 +225,22 @@ class FuenteOBD(Fuente):
     def soportados(self):
         return set(self._soportados)
 
+    # FREEZE_DTC (0102, "qué código disparó el freeze frame") vive en modo 1 en la
+    # tabla de python-OBD aunque es un comando de diagnóstico: algunos ECU de línea
+    # K (confirmado en el TL 2003) no lo declaran como "soportado" en su bitmask de
+    # modo 1 aunque sí lo respondan, así que "cmd.mode != 1" lo deja sin forzar y
+    # se pierde el freeze frame. Se fuerza explícitamente junto con el resto de
+    # comandos de diagnóstico.
+    _SIEMPRE_FORZAR = {"FREEZE_DTC"}
+
     def _query(self, nombre: str):
         cmds = self._obd.commands
         if not cmds.has_name(nombre):
             return None
         cmd = getattr(cmds, nombre)
         # Modo 01 solo si el ECM lo reporta como soportado; el resto se fuerza (DTC, freeze, VIN, AT)
-        r = self.con.query(cmd, force=cmd.mode != 1)
+        forzar = cmd.mode != 1 or nombre in self._SIEMPRE_FORZAR
+        r = self.con.query(cmd, force=forzar)
         return None if r.is_null() else r.value
 
     def leer(self, clave):

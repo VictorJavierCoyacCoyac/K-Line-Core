@@ -174,7 +174,20 @@ def analizar(tabla: dict, eventos: list[dict], ajustes: dict | None = None) -> t
         temps = [x for x in (ect_en(e["t"]) for e in fan_on) if x is not None]
         if temps:
             resumen["ect_ventilador"] = temps[0]
-            if temps[0] >= 103:
+            primer_fan_t = fan_on[0]["t"]
+            # Si el A/C se encendió poco antes de marcar el ventilador, lo más probable es
+            # que el ventilador NO haya entrado solo por temperatura, sino que lo forzó el
+            # relevador del A/C (confirmado en vivo con el TL 2003: a 97 °C sin A/C los
+            # abanicos seguían apagados, y entraron en cuanto se encendió el A/C).
+            ac_antes = [e for e in ac_on if 0 <= primer_fan_t - e["t"] <= 30]
+            if ac_antes:
+                hallazgos.append(_h(
+                    "ventilador_forzado_ac", "aviso",
+                    f"El ventilador solo entró al encender el A/C (a {temps[0]:.0f} °C)",
+                    "No entró por sí solo por temperatura: el circuito del ventilador funciona (por eso "
+                    "gira con el A/C), pero falla su activación automática. Revisa el interruptor de "
+                    "temperatura del ventilador (Fan Switch), su conector o el relé."))
+            elif temps[0] >= 103:
                 hallazgos.append(_h("ventilador_tarde", "aviso", f"El ventilador entró hasta {temps[0]:.0f} °C",
                                     "Entra demasiado tarde: interruptor del ventilador (Fan Switch) fuera de "
                                     "calibración."))
