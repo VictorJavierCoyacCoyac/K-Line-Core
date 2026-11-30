@@ -164,6 +164,15 @@ distinto al WD-40 normal).
 - [x] Averiguar significado real de P1740 — investigado 29-nov-2026 (ver
       entrada abajo), resultado razonablemente confiable pero sin cruzar
       aún con manual de servicio oficial.
+- [ ] Confirmar si se repite el patrón "arranque en caliente cae más
+      voltaje que en frío" (visto el 30-nov-2026, ver entrada abajo) en
+      más arranques — si se repite, refuerza priorizar limpieza/apriete
+      de terminales antes que otras causas.
+- [ ] (Código, no auto) Corregir en K-Line Core la regla de
+      `ventilador_forzado_ac` para que busque `ac_on` en una ventana de
+      ±30 s alrededor de `ventilador_on`, no solo antes — hoy dio un
+      falso "ok" por el orden invertido de los botones (ver entrada del
+      30-nov-2026).
 
 ### Investigación del significado de P1740 — 29 de noviembre de 2026
 Se buscó el significado del código de fabricante Honda/Acura P1740
@@ -220,6 +229,114 @@ evidencia.
 Pendiente: confirmar con manual de servicio oficial si se consigue;
 revisar nivel/condición del ATF; si se interviene, empezar por limpiar
 el switch antes de reemplazarlo.
+
+### Recorrido completo del día (3 trayectos) — 30 de noviembre de 2026
+Víctor grabó 3 trayectos reales en un solo día: Casa→Universidad (ida),
+y la vuelta partida en Universidad→Tienda y Tienda→Casa (parada corta
+en una tienda). Identificados en `k-line-core trayectos` como:
+- **#4** Casa a Universidad — 11:33:50, 18.6 min, 5.83 km, ECT máx 103 °C.
+- **#7** Universidad a casa — 14:07:00, 17.9 min, 5.73 km, ECT máx 98 °C.
+  (El nombre que puso la app dice "Universidad a casa" pero por las
+  notas (`nota: "parada en tienda"` al final) es en realidad el tramo
+  **Universidad→Tienda**; el nombre quedó mal puesto, no es un trayecto
+  nuevo ni una confusión del análisis.)
+- **#9** Tienda a casa — 14:29:34, solo 4.4 min, 0.69 km, ECT máx 96 °C.
+  Confirmado con notas propias de Víctor ("De tienda a casa" / "Llegué
+  a casa").
+
+Se corrió `k-line-core analizar` y `k-line-core exportar` (CSV+JSON) en
+los 3. Exportes en `~/k-line-core-exportes/trayecto_0004_*`,
+`trayecto_0007_*`, `trayecto_0009_*`.
+
+**Voltaje en cada arranque real del día** (además de los 3 trayectos,
+hubo un **cuarto arranque** escondido dentro del trayecto #4: Víctor
+paró a cargar gasolina a la mitad del camino y volvió a arrancar — se
+ve clarísimo en el CSV, voltaje de reposo cae de ~12.7 V a 11.3 V y el
+motor marca `rpm=0` justo antes de la caída de arranque):
+
+| Arranque | Hora aprox. | Tipo | V reposo | V mínimo en la caída | Tiempo caída→prendido |
+|---|---|---|---|---|---|
+| #4 inicio (Casa) | 11:33 | Frío (ECT 26 °C) | 11.8 V | **6.2 V** | ~2.3 s |
+| #4 a medio trayecto (gasolinera) | ~11:47 | Caliente (motor corrió ~13 min seguidos) | 11.3 V | **5.5 V** | ~1.65 s |
+| #7 inicio (saliendo de Universidad) | 14:07 | Tibio (ECT arrancó en 56 °C, llevaba horas parado en el sol, 32 °C ambiente) | 11.1 V | **5.9 V** | ~1.2 s (el más rápido) |
+| #9 inicio (saliendo de la tienda) | 14:29 | Caliente (ECT 88 °C, parada muy corta) | 11.2 V | **4.7 V** | ~2.3 s |
+
+Los 4 arranques fueron limpios y de un solo intento
+(`intentos_sin_giro: 0` en los 4) — **no se repitió el patrón de
+"gira y se detiene" de la falla del 26 de noviembre**. Pero hay un
+patrón nuevo y contraintuitivo: **el arranque en frío de la mañana fue
+el que menos voltaje perdió (6.2 V); los tres arranques en tibio/
+caliente del resto del día cayeron todos más hondo (5.9, 5.5 y 4.7 V),
+y el más caliente de todos (Tienda→Casa, 88 °C) fue el que más cayó**.
+Normalmente esperaríamos lo contrario (motor frío = aceite más denso
+y batería menos eficiente = caída más profunda). Esto **no contradice
+la hipótesis ya documentada de una conexión con resistencia alta por
+contaminación de aceite** — al contrario, la refuerza un poco: una
+batería tibia debería ayudar a que la caída sea MENOR, así que si pese
+a eso cae más hondo en caliente, lo más probable es que el extra de
+resistencia esté en una conexión/terminal que empeora con el calor del
+motor (el aceite contaminante puede volverse más fluido y extenderse
+más en el conector, o un contacto ya oxidado se comporta peor caliente
+que frío). **Esto es una hipótesis derivada de los datos de hoy, no una
+conclusión de taller — no se midió resistencia real en el arnés.**
+Dato de calidad: igual que el 29-nov, 1-2 lecturas de RPM salen en
+blanco justo en el punto más bajo de voltaje por el ruido eléctrico del
+propio arranque (pasó en el arranque de #4 y en el de #7).
+
+**Ventilador:** mismo patrón ya documentado el 29-nov, reconfirmado hoy
+sin cambios — el camino por A/C sigue funcionando perfecto (0.63–1.2 s
+de respuesta en los 2 eventos limpios de hoy, trayectos #7 a 56-57 °C y
+#9 a 96 °C), y el camino térmico sigue sin activarse solo, ahora
+confirmado hasta 96 °C otra vez (en #4 se llegó a 103 °C, el máximo
+registrado hasta ahora, pero no sirve como prueba limpia porque el
+A/C ya se había encendido desde el minuto 1 del trayecto y se quedó
+encendido toda la ida, así que no se puede saber si el switch térmico
+hubiera entrado solo). No cambia el diagnóstico ni las sospechas ya
+anotadas (Switch A, Switch B, relevador del ventilador del radiador).
+
+**Quirk nuevo encontrado en K-Line Core:** en el trayecto #4, Víctor
+marcó el evento `ventilador_on` (t=61.08s) **antes** de marcar `ac_on`
+(t=67.95s, ~7s después) — al revés del orden normal. La regla de
+`analisis/reglas.py` que corrige el falso "ok" del ventilador solo
+busca `ac_on` en los 30 s **anteriores** a `ventilador_on`; como aquí
+el orden de los botones quedó invertido (muy probablemente porque
+Víctor vio girar el ventilador y tocó ese botón primero, y tardó unos
+segundos en tocar también "A/C"), la regla no lo detectó y el análisis
+de #4 reportó "El ventilador entró a 27 °C — dentro de lo esperado",
+lo cual es **físicamente imposible** como activación térmica (el
+switch térmico no actúa ni a 96-103 °C, mucho menos iba a actuar a
+27 °C recién arrancado el motor). Es decir: el ventilador de #4 también
+fue forzado por A/C, el "ok" fue un falso positivo de la herramienta
+por el orden de los botones, no una mejora real del ventilador.
+Pendiente (en el código, no en el auto): que la regla busque `ac_on`
+en una ventana de ±30 s alrededor de `ventilador_on`, no solo antes.
+
+**Códigos (DTC):** los 3 trayectos de hoy relanzaron exactamente los
+mismos 3 códigos ya conocidos — **P0118, P0135, P1740** — y el aviso de
+MIL encendido, sin ningún código nuevo. (Nota técnica: la regla de
+alertas de K-Line Core mezcla "guardados" y "pendientes" en un mismo
+aviso `dtc_<código>` sin distinguir cuál es cuál en el mensaje — no se
+pudo confirmar por este medio si alguno pasó de pendiente a guardado o
+viceversa, solo que no apareció ningún código *nuevo*. No hubo fotos
+DTC nuevas guardadas hoy en la tabla `dtc_foto`, las últimas son del
+29-nov.)
+
+**Patinajes de transmisión — revisar con cautela:** el analizador
+marcó 4 avisos de "posible patinaje" en #4 y 5 en #7 (0 en #9, muy
+corto). Se revisó el RPM/velocidad/acelerador crudo alrededor de cada
+aviso: la mayoría coincide con aceleraciones normales (RPM y velocidad
+subiendo juntos) o con crucero ligero cuesta arriba/con viento (RPM
+subiendo muy poco, ~60 rpm en 10 s, con el acelerador parejo) — **no se
+ve la firma clásica de un patinaje real** (RPM disparándose mientras la
+velocidad se queda plana o cae en la misma marcha). Probablemente la
+regla de patinaje es sensible a transiciones normales de maneja. No es
+una alarma nueva, pero sí vale la pena seguir vigilando el ATF como ya
+estaba pendiente, sin generar pánico por el número de avisos.
+
+Pendiente nuevo: seguir vigilando si el patrón "caliente cae más
+voltaje que frío" se repite en futuros arranques — si se confirma de
+forma consistente, es un argumento más fuerte para priorizar la
+limpieza/apriete de terminales antes de perseguir otras causas.
 
 ## Plantilla para la próxima entrada
 

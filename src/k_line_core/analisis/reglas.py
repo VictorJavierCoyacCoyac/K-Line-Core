@@ -175,12 +175,15 @@ def analizar(tabla: dict, eventos: list[dict], ajustes: dict | None = None) -> t
         if temps:
             resumen["ect_ventilador"] = temps[0]
             primer_fan_t = fan_on[0]["t"]
-            # Si el A/C se encendió poco antes de marcar el ventilador, lo más probable es
-            # que el ventilador NO haya entrado solo por temperatura, sino que lo forzó el
-            # relevador del A/C (confirmado en vivo con el TL 2003: a 97 °C sin A/C los
-            # abanicos seguían apagados, y entraron en cuanto se encendió el A/C).
-            ac_antes = [e for e in ac_on if 0 <= primer_fan_t - e["t"] <= 30]
-            if ac_antes:
+            # Si el A/C se encendió poco antes (o poco después) de marcar el ventilador, lo
+            # más probable es que el ventilador NO haya entrado solo por temperatura, sino
+            # que lo forzó el relevador del A/C (confirmado en vivo con el TL 2003: a 97 °C
+            # sin A/C los abanicos seguían apagados, y entraron en cuanto se encendió el
+            # A/C). El "después" con margen corto cubre el caso real visto el 30-nov-2026:
+            # Víctor marcó primero "ventilador" al verlo girar y, unos segundos más tarde,
+            # marcó "A/C" — mismo evento físico, solo invertido el orden de los botones.
+            ac_cerca = [e for e in ac_on if -15 <= primer_fan_t - e["t"] <= 30]
+            if ac_cerca:
                 hallazgos.append(_h(
                     "ventilador_forzado_ac", "aviso",
                     f"El ventilador solo entró al encender el A/C (a {temps[0]:.0f} °C)",

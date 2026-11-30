@@ -80,18 +80,24 @@ export function Diagnostico() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[30px] font-semibold leading-tight">Diagnóstico</h1>
-          <p className="max-w-[70ch] text-tenue">Códigos, freeze frame y monitores de la computadora del motor. Tomar la foto no borra nada.</p>
+          <p className="max-w-[70ch] text-tenue">
+            Códigos, freeze frame y monitores de la computadora del motor. No se ejecuta solo: presiona
+            <strong> "Ejecutar diagnóstico"</strong> cada vez que quieras leerlo. No borra nada.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Boton onClick={() => window.open("./api/reporte", "_blank")}><Printer size={16} /> Reporte para el mecánico</Boton>
-          <Boton variante="primario" onClick={tomar} disabled={!conectado || tomando}><Camera size={16} /> {tomando ? "Leyendo…" : "Tomar foto"}</Boton>
+          <Boton variante="primario" onClick={tomar} disabled={!conectado || tomando}><Camera size={16} /> {tomando ? "Diagnosticando…" : "Ejecutar diagnóstico (foto)"}</Boton>
         </div>
       </div>
       {!conectado && <p className="text-tenue">Conéctate al auto (o al simulador) para tomar una foto nueva.</p>}
       {error && <p className="rounded-md bg-critico/10 px-4 py-3 text-critico">{error}</p>}
 
       {!foto ? (
-        <Vacio titulo="Aún no hay foto de diagnóstico">Conecta y presiona "Tomar foto". Se guarda para el reporte del mecánico.</Vacio>
+        <Vacio titulo="Aún no hay foto de diagnóstico">
+          Conéctate y presiona el botón verde <strong>"Ejecutar diagnóstico"</strong> arriba a la derecha — no se hace
+          solo al conectar. Se guarda para el reporte del mecánico.
+        </Vacio>
       ) : (
         <>
           <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
