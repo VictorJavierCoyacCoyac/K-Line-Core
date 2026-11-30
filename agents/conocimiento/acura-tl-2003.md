@@ -350,6 +350,74 @@ voltaje que frío" se repite en futuros arranques — si se confirma de
 forma consistente, es un argumento más fuerte para priorizar la
 limpieza/apriete de terminales antes de perseguir otras causas.
 
+### Piezas exactas de P0118/P0135/P1740 y foco D5 — 30 de noviembre de 2026
+
+Investigación adicional (WebSearch, AcuraZine/techinfo.honda.com bloquean
+fetch directo, se trabajó con fragmentos indexados — confianza indicada
+en cada punto, ninguno viene de un manual de taller con suscripción
+tipo ALLDATA/Helm):
+
+- **P0118 — sensor ECT, circuito en alto.** Pieza: sensor de temperatura
+  del refrigerante del motor. **Ojo:** este auto tiene DOS sensores casi
+  idénticos cerca del motor — uno alimenta al PCM (el relevante para este
+  código) y otro solo alimenta el indicador del tablero; varios dueños en
+  AcuraZine reportan haber cambiado el equivocado. Confirmar con el
+  mecánico/escáner cuál es antes de comprar. Ubicación típica reportada:
+  cerca del alojamiento del termostato/cuerpo de aceleración (confianza
+  media-baja, no verificado contra manual de fábrica del J32A1).
+- **P0135 — calentador del sensor de oxígeno, banco 1 sensor 1.** Es el
+  sensor de oxígeno primario/upstream (antes del catalizador). En el
+  J32A1 (V6 transversal), **Banco 1 = banco trasero, lado del cortafuegos
+  (firewall)**, cilindros 1-2-3 (confianza media-alta). Referencia de
+  pieza encontrada específica para Acura CL/TL 2001-2003: Denso 234-4727
+  / NTK 24585, listada como "upstream, Bank 1 Sensor 1".
+- **P1740 — confirmado con más fuerza.** Un procedimiento de diagnóstico
+  Honda citado textualmente dice: *"DTC P1740: PROBLEM IN 4TH CLUTCH
+  TRANSMISSION FLUID PRESSURE SWITCH CIRCUIT"* — confirma la hipótesis
+  del 29-nov. Pieza: **4th Clutch Pressure Switch**, interruptor de un
+  solo cable, normalmente abierto, que hace tierra por su propia carcasa
+  contra la caja de la transmisión; tiene una cúpula metálica calibrada
+  que se cierra solo con presión hidráulica real en el circuito del
+  embrague de 4ta (así la TCM confirma que el embrague sí se aplicó).
+  Ubicación: exterior de la caja de la transmisión, lado opuesto al
+  drenaje del torque converter, generalmente accesible sin bajar la
+  válvula body completa (confianza media — descripción más detallada
+  es de la transmisión de la 3G TL 2004-2006, familia similar no
+  idéntica). P1739 (3ra) y P1740 (4ta) comparten diseño y suelen
+  cambiarse como par.
+
+**Foco verde "D5" del tablero — SÍ es una falla que no esté encendido.**
+Confirmado con múltiples hilos específicos del 2G TL/CL (1999-2003) que
+tratan la ausencia de esa luz como avería (foco fundido o switch de
+posición/rango desajustado), nunca como comportamiento normal. El
+auto NO tiene una posición de palanca "D4" — es un botón en la palanca
+que, al presionarlo estando en D, bloquea la transmisión en máximo 4
+velocidades (para bajadas/tráfico) y enciende un indicador "D4"
+*distinto* del D5. En manejo normal (D4 sin presionar) el indicador
+**"D5" debería estar encendido en verde**; que Víctor no lo haya visto
+hoy manejando en D5 normal es una señal a revisar, no algo esperado.
+Señal de alarma según manual Acura (MDX, mismo lenguaje aplica a TL):
+si el indicador "D" **parpadea** junto con el check engine, es una
+falla real del control de la transmisión — evitar aceleración brusca y
+revisar pronto.
+
+**Importante — límite real de K-Line Core, no un bug a corregir:** el
+testigo "Trans. (D5)" de la interfaz (`Testigos.tsx`) es un indicador
+calculado a partir de la OBD (códigos P07xx o patinaje detectado), **no
+lee el foco físico del tablero ni el switch de posición/rango
+directamente** — el puerto OBD no expone "¿está encendido este foco
+del tablero?", eso es un circuito aparte del cluster de instrumentos
+que el PCM/TCM no reporta. Por eso hoy no se marcó nada raro en ese
+testigo (no hay P07xx nuevo) aunque el foco D5 no se haya visto — un
+foco fundido es invisible para cualquier escáner OBD-II, no solo para
+K-Line Core. Prueba sugerida para diferenciar causa: presionar el botón
+D4 y ver si SÍ enciende su propio indicador — si D4 sí enciende y D5
+nunca lo hace en modo normal, apunta a foco fundido o switch de
+rango/posición, no a algo que OBD vaya a poder confirmar directamente.
+
+Pendiente nuevo: preguntar/revisar si el foco "D4" enciende bien al
+presionar ese botón (ayuda a distinguir foco vs switch de rango).
+
 ## Plantilla para la próxima entrada
 
 ```
