@@ -294,6 +294,18 @@ encendido toda la ida, así que no se puede saber si el switch térmico
 hubiera entrado solo). No cambia el diagnóstico ni las sospechas ya
 anotadas (Switch A, Switch B, relevador del ventilador del radiador).
 
+**Aclaración de Víctor (post-análisis):** los dos picos de temperatura
+del día (103 °C en #4, 98 °C en #7) no fueron casualidad — en ambos
+casos Víctor apagó el A/C unos momentos a propósito, para ver si el
+motor se calentaba sin él. Y en los dos casos sí se calentó. Esto en
+realidad es una prueba MÁS limpia de lo que se pensó al escribir el
+párrafo de arriba: con el A/C apagado, el único camino que sí prende el
+ventilador (el del A/C) queda desactivado a propósito, y aun así el
+ventilador no entró solo por temperatura ni a 103 °C ni a 98 °C — otra
+confirmación más de que el switch térmico (camino independiente del
+A/C) no está funcionando, ahora con el motor deliberadamente dejado sin
+ventilación forzada.
+
 **Quirk nuevo encontrado en K-Line Core:** en el trayecto #4, Víctor
 marcó el evento `ventilador_on` (t=61.08s) **antes** de marcar `ac_on`
 (t=67.95s, ~7s después) — al revés del orden normal. La regla de
